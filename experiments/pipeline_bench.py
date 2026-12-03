@@ -1,7 +1,7 @@
 """Run the pipeline over capability-overlap instances: one row per strategy.
 
-Same instances, three selection strategies, so the rows answer the question the
-midterm asks for: when the pipeline fails, was it selection or arbitration.
+Same instances, three selection strategies, so the rows show whether a
+failure was selection or arbitration.
 `--domain colored` swaps in the coloured-box world, where each agent plans on its
 own view and a covering team can still be unable to carry out its own split.
 Deterministic for a fixed --seed. Standard library only, no API calls.
@@ -11,8 +11,7 @@ Deterministic for a fixed --seed. Standard library only, no API calls.
     python3 -m experiments.pipeline_bench --domain colored
 
 Without --out the name is built from the flags and written under results/pipeline/.
-A run that would replace a file already there stops instead: pass --out to write
-somewhere else, or --force to replace it on purpose.
+An existing file is not replaced unless --force is passed.
 """
 import argparse
 import csv
@@ -46,8 +45,8 @@ class Oracle:
     """Scripted replies for --selector llm and --decomposer llm.
 
     Selection is told by "Choose a team", decomposition by every other prompt. The
-    answers come from the instance's true capabilities, so a run with this LLM checks
-    the wiring and says nothing about how well a model chooses.
+    answers come from the instance's true capabilities, so this checks
+    the wiring only, not how well a model chooses.
     """
 
     def __init__(self, inst, k):
@@ -104,9 +103,8 @@ def llm_decomposer(llm, grid, stats):
 def canned_author():
     """An offline stand-in that writes the problem the compiler would write.
 
-    It proves the adapter's plumbing -- prompt in, problem text out, Fast
-    Downward, replay on the real grid -- without spending anything. It says
-    nothing about whether a model can do the same, which is what --live is for.
+    It exercises the adapter -- prompt in, problem text out, Fast Downward, replay
+    on the real grid -- without spending anything, and says nothing about a model.
     """
     from mas.planning.fd_planner import as_route, make_problem, make_route_problem
 
@@ -149,11 +147,9 @@ def one(inst, k, strategy, max_teams, domain="capability", fd=None, search=None,
         authored_strict=True, horizon=None, authored_attempts=1):
     """One instance under one strategy, as a CSV row.
 
-    A fresh Fast Downward planner per row, never one shared across rows:
-    make_fd_planner caches on (start, goal, constraints, horizon) and not on the
-    grid, and these instances each have their own walls, so a shared planner
-    would answer one instance with another's path. Sharing it also hides the
-    real cost, which is the mistake bench_fd made across approaches.
+    A fresh Fast Downward planner per row, never shared: make_fd_planner caches on
+    (start, goal, constraints, horizon) and not on the grid, so a shared planner
+    would answer one instance with another's path.
     """
     run = run_colored if domain == "colored" else run_pipeline
     extra, planner, stats = {}, None, {}
@@ -169,9 +165,9 @@ def one(inst, k, strategy, max_teams, domain="capability", fd=None, search=None,
         from mas.planning.fd_planner import make_fd_planner
         planner = make_fd_planner(fd, search) if search else make_fd_planner(fd)
         if authored:
-            # stage 3 as the proposal writes it: the agent authors the problem
-            # file, Fast Downward solves it. The compiled planner stays as the
-            # fallback for constrained replans, which the prompt cannot express.
+            # stage 3: the agent authors the problemfile, Fast Downward solves it.
+            # The compiled planner stays as the fallback for constrained replans,
+            # which the prompt cannot express.
             from mas.planning.authored_pddl import make_authored_planner
             author = AnthropicLLM() if live else canned_author()
             transcripts.append(author)
@@ -212,11 +208,8 @@ def one(inst, k, strategy, max_teams, domain="capability", fd=None, search=None,
         "llm_calls": (spent if (arbiter != "cbs" or selector == "llm" or decomposer == "llm")
                       else ""),
         "arbiter": arbiter,
-        # from the objects that made the calls: AnthropicLLM and main() default to
-        # Sonnet while this line used to assume Haiku, so a run with ARBITER_MODEL
-        # unset would have been labelled with a model it never used
-        # "scripted" covers every stand-in: the Oracle answers selection and
-        # decomposition, FakeLLM answers the arbiter, and neither is a model
+        # model name comes from the object that made the calls; stand-ins report
+        # "scripted", so the column never guesses a model that was not used
         "model": ";".join(sorted({getattr(t, "model", None) or "scripted"
                                   for t in transcripts})) or "",
         # the configuration that produced the row, so a result file is readable

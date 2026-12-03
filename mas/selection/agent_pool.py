@@ -69,7 +69,7 @@ class Task:
 
     @classmethod
     def from_text(cls, description, keywords=DEFAULT_KEYWORDS):
-        """Read the requirement the way an advert is read, so the demo stays free."""
+        """Read the requirement the way an advert is read, so the demo needs no model."""
         return cls(description, advertise(description, keywords))
 
     def __repr__(self):
@@ -148,7 +148,7 @@ def main():
         for t in teams:
             print(f"  {[a.name for a in t]}  cost={pool.team_cost(t)}")
 
-    # Checks: this is the contract select.py and decompose.py will rely on.
+    # Checks: the contract select.py and decompose.py rely on.
     assert task.requires == {"carry", "inspect"}, task.requires
     assert pool.teams(task, 1) == [], "no single agent has both carry and inspect"
     assert [[a.name for a in t] for t in pool.teams(task, 2)] == [["a1", "a3"], ["a3", "a4"]]

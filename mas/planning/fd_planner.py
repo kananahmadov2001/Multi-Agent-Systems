@@ -87,8 +87,8 @@ def _problem(objects, start, facts):
 
 
 def make_problem(grid, start, goal, constraints, horizon):
-    """One cell as the goal. The agent parks there, so it may only finish once
-    that cell is forbidden no longer, the rule cbs_baseline.plan_single uses."""
+    """One cell as the goal. The agent parks there, so the plan may only finish after
+    that cell stops being forbidden -- the rule cbs_baseline.plan_single uses."""
     last_block = max(_last_vertex_block(constraints, goal),
                      releases_of(constraints).get(0, 0) - 1)
     if last_block >= horizon:

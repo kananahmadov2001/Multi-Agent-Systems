@@ -3,26 +3,19 @@
     python3 -m checks.check_refusals
     python3 -m checks.check_refusals results/pipeline/pipeline_composite_live.jsonl
 
-The live all-stages run loses most of its instances at stage 2: the model is
-handed a team and a task and answers {"feasible": false}. That is only a fair
-answer if the team really cannot cover the task, and "cover" is a question the
-harness can settle without a model -- `advertise()` is the same function stage 1
-used to pick the team in the first place.
+The live all-stages run loses most instances at stage 2: the model is handed a
+team and a task and answers {"feasible": false}. That is only fair if the team
+really cannot cover the task, and coverage is settled without a model --
+`advertise()` is the same function stage 1 used to pick the team.
 
 So this re-reads the committed transcript, pulls the team descriptions and the
 task parts straight out of each refused prompt, and checks coverage itself. The
 prompt is the whole input the model had, so nothing else is needed to judge it.
 
-It also sorts the stated reasons into the faults they show. That part is keyword
-matching over one free-text sentence, so read the printed counts as a rough
-split and the sentences under --reasons as the evidence. The coverage number
-above them is exact.
-
-Why it matters: a refusal of a covering team is not a hard instance, it is a
-wrong answer, and the four faults are different bugs. A model inventing a
-reachability constraint is being asked the wrong question -- stage 2 assigns
-parts, stages 3 and 4 decide whether anyone can get there in time -- while a
-model that denies a capability its own prompt advertises is simply misreading.
+The fault counts come from keyword matching over one sentence, so read them as a
+rough split and the sentences under --reasons as the evidence; the coverage
+number is exact.A refusal of a covering team is a wrong answer, not a hard
+instance, and the four faults are different bugs.
 """
 import argparse
 import json

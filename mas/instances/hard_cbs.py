@@ -1,9 +1,7 @@
 """Regenerate the hard set against best-first CBS instead of the depth-first tree.
 
 instances.random_hard keeps an instance when the two depth-first rules differ in
-backtracks. That is the property the midterm needed, but every benchmark we run
-now is best-first CBS, so the filter selects for a search we no longer use and
-carries its bias. Here an instance is kept only when best-first CBS actually
+backtracks. Here an instance is kept only when best-first CBS actually
 spends expansions on it, and the cost of conflict repair is reported directly.
 
 Standard library only.

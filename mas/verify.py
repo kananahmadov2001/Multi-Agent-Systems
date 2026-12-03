@@ -1,6 +1,6 @@
 """
-Independent check of a finished solution. Written separately from the search code on purpose:
-it does not call find_conflict, so a bug there cannot hide a bad plan.
+Independent check of a finished solution.
+It does not call find_conflict, so a bug there cannot hide a bad plan.
 
 It replays all agents' paths together, one time step at a time (an agent that has finished
 stays on its goal cell), and confirms:

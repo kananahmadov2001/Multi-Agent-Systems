@@ -87,8 +87,7 @@ def fence_strip(text):
 
 def flatten(problem):
     """One space between tokens. PDDL does not care where the newlines are and
-    neither should these checks: a file laid out over several lines is valid,
-    and an earlier version of this script failed every reply for formatting."""
+    neither should these checks: a file laid out over several lines is valid."""
     return re.sub(r"\s+", " ", problem).strip()
 
 
@@ -246,7 +245,7 @@ with the matching ")". No commentary, no code fences."""
 
 def make_authored_planner(fd_dir, llm, base, search="astar(lmcut())", stats=None,
                           strict=True, attempts=1):
-    """A planner that asks the agent to write its own PDDL, as the proposal says.
+    """A planner that asks the agent to write its own PDDL.
 
     Same signature as every other planner, so run_pipeline cannot tell the
     difference: (grid, start, goal, constraints, horizon).
@@ -259,11 +258,11 @@ def make_authored_planner(fd_dir, llm, base, search="astar(lmcut())", stats=None
     is a different and much harder question, and one the measured authoring
     accuracy says is not worth the API spend.
 
-    strict=True is the proposal's reading: an agent that cannot write a usable
-    problem has no plan, and the arbiter treats that as it treats any other
-    agent with no plan. strict=False falls back to the compiled encoding and
-    only records what authoring would have done, which measures quality without
-    letting a bad problem decide the run.
+    strict=True: an agent that cannot write a usable problem has no plan, and
+    the arbiter treats that as it treats any other agent with no plan.
+    strict=False falls back to the compiled encoding and only records what
+    authoring would have done, which measures quality without letting a bad
+    problem decide the run.
 
     attempts > 1 re-asks with the fault fed back, the repair loop Smirnov et al.
     describe. One shot is the harsher reading and the cheaper one; saying which

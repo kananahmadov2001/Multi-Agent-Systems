@@ -1,18 +1,10 @@
 """
 Approach 3: LLM-guided search on the same Conflict-Based-Search tree as Approach 1.
 
-Approach 1 (solve_best_first) always expands the open tree node with the lowest total cost.
-Here the LLM takes over that choice: it is shown the most promising open nodes and picks the one to
-expand next.
-  * choosing a child of the node just expanded      = "continue" down the branch
-  * choosing an older open node                      = "backtrack"
-  * choosing between the two children of a collision = "which agent to constrain"
-The tree itself is unchanged (both children of every expansion are created, a child whose agent
-cannot replan is dropped), so the LLM only steers; it cannot make an invalid plan. The search stops at
-the first conflict-free plan it generates, so plans are not guaranteed to be the cheapest.
+The tree itself is unchanged, so the LLM only steers and cannot make an invalid
+plan. Search stops at the first conflict-free plan, which need not be shortest.
 
-solve_hybrid_dfs is the earlier version (depth-first tree, LLM only orders the two children). It is
-kept as an ablation.
+solve_hybrid_dfs is the depth-first ablation.
 """
 import itertools
 
@@ -62,8 +54,8 @@ def solve_hybrid(grid, agents, llm, horizon=30, max_nodes=500, max_calls=50,
                  conflicts="vertex",
                  planner=plan_single, top_k=4):
     """LLM-guided CBS. Returns (paths or None, stats), same shape as cbs_baseline.solve_best_first.
-    An invalid reply is retried once; if it is still invalid the cheapest node is used and stats["fallbacks"]
-    counts it, so a result with fallbacks > 0 is partly plain best-first and must be reported as such."""
+    An invalid reply is retried once, then the cheapest node is used and counted in stats["fallbacks"],
+    so fallbacks > 0 means the run is partly best-first."""
     stats = {"nodes": 0, "replans": 0, "backtracks": 0, "llm_calls": 0,
              "invalid_answers": 0, "fallbacks": 0, "hit_limit": False}
 
@@ -139,9 +131,7 @@ def solve_hybrid(grid, agents, llm, horizon=30, max_nodes=500, max_calls=50,
     return None, stats
 
 
-# ---------------------------------------------------------------------------------------------
-# Ablation: the earlier depth-first version (LLM only orders the two children at each node).
-# ---------------------------------------------------------------------------------------------
+# Ablation: depth-first tree, LLM only orders the two children at each node.
 
 def solve_hybrid_dfs(grid, agents, llm, horizon=30, max_nodes=2000, max_calls=200,
                      conflicts="vertex",
@@ -198,6 +188,5 @@ def solve_hybrid_dfs(grid, agents, llm, horizon=30, max_nodes=2000, max_calls=20
 
 
 if __name__ == "__main__":
-    # This module has no self-check of its own; running it used to exit silently,
-    # which reads like a passing test in a regression sweep and is not one.
+    # Print instead of exiting silently, so a sweep does not read this as a pass.
     print(__file__.rsplit("/", 1)[-1] + ": no self-check here -- run python3 -m tests.test_hybrid")

@@ -86,7 +86,7 @@ def goals_from_routes(team, sites, routes):
     return GoalMap(goals, parts)
 
 
-# ---------- Decomposers 1 and 2: free, tag-based ----------
+# Decomposers 1 and 2: free, tag-based
 
 def greedy_decompose(task, team, sites):
     """task + team -> ({agent: [cell, ...]}, None), or (None, reason)."""
@@ -130,7 +130,7 @@ def exhaustive_decompose(task, team, sites, max_assignments=50000):
     return best, None
 
 
-# ---------- Decomposer 3: the LLM, from natural-language descriptions ----------
+# Decomposer 3: the LLM, from natural-language descriptions
 
 def make_decompose_prompt(task, team, sites, grid=None, notes=()):
     """Shows the task in words, the part names and cells, and each member's OWN description.
@@ -246,7 +246,7 @@ def llm_decompose(task, team, sites, llm, grid=None, max_calls=3, stats=None):
     return None, f"no valid decomposition after {max_calls} call(s): {last}"
 
 
-# ---------- self-check ----------
+# self-check
 
 class Scripted:
     """Offline stand-in: returns the given replies in order, remembers the prompts."""

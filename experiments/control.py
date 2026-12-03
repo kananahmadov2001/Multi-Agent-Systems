@@ -1,6 +1,6 @@
-"""Free control for Approach 3 (no API calls).
+"""No-API control for Approach 3.
 
-Approach 3 stops as soon as it GENERATES a conflict-free plan; best-first CBS (Approach 1) stops when that
+Approach 3 stops as soon as it GENERATES a conflict-free plan; best-first CBS stops when that
 plan is the cheapest open node, optimal within its constraint scheme, horizon and node cap. So Approach 3 can use fewer
 nodes without the LLM helping at all. This script runs Approach 3's exact search with a dumb "always take
 the cheapest open node" policy, so its node counts can be compared with the LLM's. Every

@@ -1,4 +1,4 @@
-"""Fuzz Kaidi's solve_ordered: is it sound, and how often does it give up?
+"""Is solve_ordered sound, and how often does it give up?
 
 Soundness is checked with a replay written here, not with ordering.py's own
 service_times, so a bug in the detector cannot pass itself.
@@ -67,7 +67,7 @@ def oracle(grid, agents, parts, task, horizon=HORIZON):
         return 1 if agents[n][0] == route[n][0] else 0
 
     start = (tuple(agents[n][0] for n in names), tuple(s0(k) for k in range(len(names))),
-             (False,) * len(names), ())        # () = labels served so far, in order
+             (False,) * len(names), ())        # no labels served yet
     pq, best = [(0, 0, start)], {}
     while pq:
         cost, t, st = heapq.heappop(pq)

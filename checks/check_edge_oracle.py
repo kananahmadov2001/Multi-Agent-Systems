@@ -1,16 +1,13 @@
 """Is standard-mode CBS actually optimal? Compare it against brute force.
 
 check_edge.py establishes that the stronger swap rule is never cheaper than the
-standard one, which is the right invariant but does not show that the standard
-one is right. Standard CBS is meant to be complete and optimal, so on instances
+standard one. Standard CBS is meant to be complete and optimal, so on instances
 small enough to search exhaustively it must return exactly the brute-force
 optimum. This checks that, and reports where the stronger rule deviates.
 
 The brute force is a Dijkstra over joint states under the same conventions the
 rest of the repo uses: a step may be a wait, two agents may not share a cell or
-swap, and an agent that reaches its goal stops there and keeps occupying it
-(which is what cbs_baseline.pos_at does by padding). Cost is the sum of each
-agent's arrival time.
+swap, and an agent that reaches its goal stops there and keeps occupying it.
 
     python3 -m checks.check_edge_oracle
     python3 -m checks.check_edge_oracle --agents 3 --cases 300

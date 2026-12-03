@@ -3,13 +3,12 @@
     python3 -m checks.check_guidance
     python3 -m checks.check_guidance --detail
 
-Free and offline: it reads committed transcripts and the committed control table.
-No API calls, no Fast Downward.
+It reads committed transcripts and the committed control table.
+no API calls, no Fast Downward.
 
 Approach 3 asks the model which of four open CBS nodes to expand. The no-LLM
-control answers that question with "the cheapest one", which is Approach 1's rule
-applied to the same four options. So the interesting comparison has two halves,
-and a claim about LLM guidance needs both:
+control answers that question with "the cheapest one".
+So the comparison has two halves, and a claim about LLM guidance needs both:
 
   1. How often did the model answer differently from the control? If it almost
      always picked the cheapest node, a matching solve count says nothing -- the
@@ -130,9 +129,8 @@ def main():
           + (f"  {differ}" if differ else ""))
 
     # The deviations are not spread evenly, and the uneven part matters: an
-    # instance that nobody solved burns its whole call budget, so it offers the
-    # most chances to deviate and the least opportunity for a deviation to show
-    # up in the result. Reporting the overall rate alone invites the objection
+    # instance that nobody solved burns its whole call budget.
+    # Reporting the overall rate alone invites the objection
     # that the model only wandered where the search was doomed anyway.
     won = [p for p in picks if live.get((p[0], p[1])) is True]
     lost = [p for p in picks if live.get((p[0], p[1])) is False]

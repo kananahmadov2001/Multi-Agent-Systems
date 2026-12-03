@@ -3,25 +3,18 @@
     python3 -m checks.check_authored
     python3 -m checks.check_authored --detail
 
-Free and offline: it re-reads a committed transcript and compiles the same cases
-locally. No API calls, no Fast Downward.
+It re-reads a committed transcript and compiles the same cases locally.
+no API calls, no Fast Downward.
 
-`results/authored/single_summary.txt` scores a reply "correct" when Fast Downward
-solves it and the plan costs what the reference plan costs -- 14 of 20 on the
-committed run. That is a question about the plan, not about the problem, and the
-two come apart: a problem can invent edges the grid does not have, or omit ones
-it does, and still happen to admit an optimal plan for the one start and goal it
-was asked about. So this asks the stricter question instead, by rebuilding each
-case and diffing the authored problem against `make_problem`'s output.
+results/authored/single_summary.txt counts a reply correct when Fast Downward
+solves it and the plan is optimal -- 14 of 20. That asks about the plan; this
+asks about the problem, so a file can invent or omit edges and still pass.
 
 The cases are reproducible because `authored_pddl.build_case` draws from
-`random.Random(--seed)`, so the same seed, size and horizon give the same 20
-cases the committed run used; the script checks that the regenerated starts and
-goals match the transcript's own headers before trusting the comparison.
+`random.Random(--seed)`; the starts and goals are checked against the
+transcript's own headers before comparing.
 
-The gap this measures is the argument for compiling stage 3 rather than
-authoring it. A wrong problem that yields a right plan is the worst case for a
-pipeline, because nothing downstream has any reason to object: `verify.py`
+Nothing downstream catches a wrong problem that yields a right plan: `verify.py`
 replays the plan on the real grid and the plan is legal there.
 """
 import argparse

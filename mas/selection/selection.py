@@ -43,8 +43,7 @@ def _score_coverage(agent, remaining):
 def _greedy_team(pool, task, k, score):
     """Add the best-scoring agent until k slots are used or nothing helps.
 
-    Leftover slots are filled with the cheapest agents, because the proposal
-    fixes the team size at exactly k. Ties go to the alphabetically first name
+    Leftover slots are filled with the cheapest agents. Ties go to the alphabetically first name
     (the pool is walked in name order), so a run is reproducible.
     """
     remaining = set(task.requires)

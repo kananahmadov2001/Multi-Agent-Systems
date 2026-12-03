@@ -1,8 +1,8 @@
 """The pipeline: select a team, decompose, plan, verify, switch teams on failure.
 
 Selection runs before decomposition, so every candidate team gets its own split.
-A team that cannot be reconciled is dropped and the next covering team is tried,
-which is the missing edge from Section 6. Standard library only.
+A team that cannot be reconciled is dropped and the next covering team is tried.
+Standard library only.
 
     python3 -m mas.pipeline       # self-check: one solved run and each failure kind
 """
@@ -16,13 +16,11 @@ from mas.arbitration.ordering import describe_conflict, ordering_conflicts, solv
 HORIZON = 20
 MAX_NODES = 2000
 
-# What an attempt can end as. selection and decomposition happen before any
-# planning, so the published failure breakdown is selection vs arbitration.
+# Terminal states of one attempt.
 KINDS = ("solved", "selection", "decomposition", "arbitration", "verification")
 
 
 class Attempt:
-    """One team tried, how it ended, and what it produced."""
 
     def __init__(self, names, kind, detail, goals=None, paths=None, stats=None,
                  assignment=None):
@@ -45,7 +43,7 @@ class Attempt:
 
 
 class PipelineResult:
-    """Every attempt made, plus the winning one if there is one."""
+    """All attempts, plus the winner."""
 
     def __init__(self, strategy, attempts):
         self.strategy = strategy
@@ -79,11 +77,8 @@ class PipelineResult:
 
     @property
     def detail(self):
-        """Why the last attempt ended, or None when solved.
-
-        The kind alone cannot separate "no conflict-free plan exists" from "we
-        ran out of node budget", and a failure count that mixes the two reads
-        as a capability claim when half of it is a cap.
+        """Why the last attempt ended, or None when solved;
+        the kind alone cannot separate no plan from a node cap.
         """
         return None if self.ok else self.attempts[-1].detail
 
@@ -104,9 +99,9 @@ def run_pipeline(grid, pool, task, k, sites, strategy="cheapest", horizon=HORIZO
                  selector=select, precheck=None, ordering="off", max_ordering_repairs=8):
     """Select, decompose, plan, verify; on failure try the next covering team.
 
-    `max_teams` bounds the switch edge because each extra team is another full
-    CBS run. A team that misses a required tag is never planned for: that is a
-    selection failure by construction, which is what the breakdown reports.
+    `max_teams` bounds the switch edge; each extra team is another full CBS run.
+    A team that misses a required tag is never planned for, so it counts as a
+    selection failure.
     `precheck(team, goals)` returns a reason string when the split is impossible
     before the solver runs (the coloured domain uses it for unseen waypoints).
     ordering="check" rejects cross-agent order violations; "repair" additionally
@@ -153,11 +148,9 @@ def run_pipeline(grid, pool, task, k, sites, strategy="cheapest", horizon=HORIZO
         members = {a.name: a for a in team}
         mapf = {n: (members[n].start, g) for n, g in goals.items()}
         if ordering == "repair":
-            # Any planner that honours ("release", index, time) works here, which
-            # since fd_planner gained release support means both of ours. A planner
-            # that ignored one could not slip a bad plan through either: the repair
-            # loop only returns a plan verify_order accepts, so dropped releases
-            # surface as "could not repair", never as an unordered answer.
+            # Any planner that honours ("release", index, time) works.
+            # A planner that ignored releases cannot slip through:
+            # repair only returns what verify_order accepts.
             paths, stats = solve_ordered(grid, mapf, task, assignment, solver=solver,
                                          planner=planner, checker=checker, horizon=horizon,
                                          max_nodes=max_nodes, max_repairs=max_ordering_repairs)
@@ -296,8 +289,6 @@ def main():
                          ordering="repair")
     assert fixed.ok and fixed.stats["ordering_repairs"] == 1, fixed.attempts
     assert fixed.stats["ordering_rounds"] == 2
-    # repair is no longer tied to one planner: a planner that honours releases
-    # works whoever supplies it, so wrapping the default must change nothing
     def passthrough(grid, start, goal, constraints, horizon):
         return plan_single(grid, start, goal, constraints, horizon)
 
@@ -306,8 +297,7 @@ def main():
     assert wrapped.ok and wrapped.stats["ordering_repairs"] == 1, wrapped.attempts
     assert wrapped.stats["ordering_rounds"] == fixed.stats["ordering_rounds"]
 
-    # a planner that quietly drops releases must not yield an unordered plan: the
-    # repair loop can only return what verify_order accepts, so it reports failure
+    # a planner that drops releases must fail, not return an unordered plan
     def drops_releases(grid, start, goal, constraints, horizon):
         kept = frozenset(c for c in constraints if not (len(c) == 3 and c[0] == "release"))
         return plan_single(grid, start, goal, kept, horizon)
@@ -316,8 +306,7 @@ def main():
                            planner=drops_releases, ordering="repair")
     assert not dropped.ok, "a planner that ignores releases must not appear to succeed"
 
-    # Check mode also uses the independent order verifier, even if the detector
-    # that drives repair wrongly reports no problem.
+    # Check mode uses the independent order verifier when the detector reports nothing.
     from unittest.mock import patch
     with (patch(f"{__name__}.ordering_conflicts", return_value=([], [])),
           patch(f"{__name__}.verify_order", return_value=(False, ["independent order failure"]))):

@@ -1,23 +1,21 @@
 """
-Approach 1: deterministic conflict-resolution search (Conflict-Based Search).
+Approach 1: deterministic conflict-resolution search.
 
 Two ways to walk the same constraint tree:
-  solve(...)             depth-first with backtracking (the proposal's strategy table). Returns the
-                         first conflict-free plan it reaches, so plans are not necessarily shortest.
-  solve_best_first(...)  best-first: always expand the open node with the lowest total path cost,
-                         as in Sharon et al. 2015 (the proposal's Related Work). Optimal within
-                         its constraint scheme, horizon and node cap.
+  solve(...)             depth-first with backtracking. Returns the first conflict-free plan it
+                         reaches, so plans are not necessarily shortest.
+  solve_best_first(...)  best-first: always expand the open node with the lowest total path cost.
+                         Optimal within its constraint scheme, horizon and node cap.
 
-High level (this is the part we are testing):
+High level:
   1. Every agent plans alone.
   2. Central agent finds the first conflict between plans.
   3. A FIXED RULE picks which agent to constrain first.
   4. That agent replans under the new constraint.
-  5. If it cannot, flip to the other agent (backtrack).
-  6. If neither works, give up on this node (and backtrack further up).
+  5. If it cannot, flip to the other agent.
+  6. If neither works, give up on this node.
 
-Low level: a small space-time BFS on a grid. Later this gets swapped for
-Fast Downward; the high level does not change.
+Low level: a small space-time BFS on a grid.
 """
 from collections import deque
 import itertools
@@ -62,7 +60,7 @@ def describe(x):
     """A constraint in words, whatever shape it is.
 
     Four shapes share one tree now -- a vertex ban, an edge ban, a deadline and
-    a release -- so a caller that used to unpack a (cell, time) pair asks here
+    a release -- so a caller that unpacks a (cell, time) pair asks here
     instead. The LLM prompts are the reason this exists: under --conflicts
     standard a conflict is a 3-tuple, and a formatter that assumes a pair
     silently writes nonsense into the prompt.
@@ -181,8 +179,8 @@ def find_conflict(paths, mode="vertex"):
                     CBS: it also stops the agent reaching that cell by another
                     route, so the tree is incomplete and an optimal solution can
                     be pruned.
-    mode="standard" a swap adds an edge ban (from, to, time) instead, which is
-                    the scheme of Sharon et al. 2015 and keeps the tree complete.
+    mode="standard" a swap adds an edge ban (from, to, time) instead, which
+                    keeps the tree complete.
     """
     agents = sorted(paths)
     horizon = max(len(p) for p in paths.values())
@@ -254,8 +252,8 @@ def solve(grid, agents, rule=sorted, horizon=30, max_nodes=2000,
 def solve_best_first(grid, agents, rule=sorted, horizon=30, max_nodes=2000,
                      planner=plan_single, conflicts="vertex"):
     """
-    Conflict-Based Search as in Sharon et al. 2015: a priority queue of tree nodes ordered by the
-    total cost (sum of path lengths). Each expansion picks the first conflict and creates BOTH
+    Conflict-Based Search: a priority queue of tree nodes ordered by the total cost.
+    Each expansion picks the first conflict and creates BOTH
     children (one per agent, each forbidden from the conflict cell at that time) and replans that
     agent. A child whose agent cannot replan is dropped. The first node popped with no conflict is
     a solution with minimal total cost (for the given horizon).

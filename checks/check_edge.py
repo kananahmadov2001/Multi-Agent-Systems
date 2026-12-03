@@ -3,8 +3,7 @@
 A swap is resolved two ways. Default ("vertex"): each agent is forbidden the
 cell it would enter, which also blocks that cell by any other route. Standard
 CBS ("standard"): each agent is forbidden that edge at that time. The default is
-stronger, so it can prune optimal solutions and is the reason the paper needs an
-optimality caveat. This measures how often the difference is visible.
+stronger, so it can prune optimal solutions. This measures how often the difference is visible.
 
     python3 -m checks.check_edge
 """

@@ -1,12 +1,10 @@
 """
-Read bench results and transcripts. No API calls, free.
+Read bench results and transcripts. No API calls.
 
     python3 -m experiments.analyze results/fd/hard_fd_haiku.csv results/fd/hard_fd_haiku.jsonl
     python3 -m experiments.analyze results/fd/random_fd_rep3.csv results/fd/random_fd_rep3.jsonl
 
-Paths are relative to the repo root, where you run it from. The earlier examples here
-named batch2 and var1 with no path; those live in results/first_run_depth_first/ and are
-the retracted depth-first run, so they are not what you want to read.
+Paths are relative to the repo root, where you run it from.
 
 Prints: (1) one row per instance and approach (all repeats combined), (2) plan length on the
 instances ALL approaches solved, including a "best of both fixed rules" baseline,
@@ -48,7 +46,7 @@ for i in insts:
         line += f"{cell:<26}"
     print(line)
 
-# plan length per instance and approach (average over solved repeats); "best of both fixed rules" = shorter plan
+# plan length per (instance, approach), averaged over solved repeats.
 steps_by = {}
 for a in apps:
     for i in insts:
@@ -74,7 +72,7 @@ print("  CBS-bf = best-first CBS: optimal within its constraint scheme, horizon 
       "Use standard edge constraints for the usual CBS optimality claim."
       + ("\n  best-of-both = run both depth-first rules, keep the shorter plan (old result files only)." if len(fixed) >= 2 else ""))
 
-# by number of agents (difficulty), when the file has more than one group
+# by number of agents, when the file has more than one group
 groups = sorted({int(r["agents"]) for r in rows})
 if len(groups) > 1:
     print("\n== solved / runs by number of agents ==")

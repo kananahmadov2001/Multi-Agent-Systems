@@ -1,6 +1,6 @@
 """Does Fast Downward's search configuration change what our encoding returns?
 
-Two separate questions, and the midterm conflated them:
+Two separate questions:
 
   1. Does a satisficing configuration return LONGER plans? Our time-expanded
      encoding makes this unlikely by construction: every plan that reaches a

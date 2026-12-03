@@ -1,15 +1,6 @@
-"""
-Section 6, item 1 ("Close the PDDL gap"): run the benchmark with Fast Downward as
-the low-level single-agent planner instead of the built-in grid BFS.
-
-This is a NEW file. It does not touch bench.py, cbs_baseline.py, fd_planner.py,
-llm_arbitrator.py or hybrid.py. Every approach already accepts a `planner`
-argument, so we only inject fd_planner.make_fd_planner into the same search tree.
-The high level of the comparison does not change, which is exactly the point:
-the numbers should be checkable against the grid run.
-
-By default this runs Approach 1 only (CBS best-first), which is deterministic and
-free: no API calls. Approaches 2/3 need LLM calls, so they are opt-in -- --live for
+"""Run the pipeline's arbitration approaches on Fast Downward.
+By default this runs Approach 1 only, it is deterministic and free.
+Approaches 2/3 need LLM calls, so they are opt-in -- --live for
 the real model (needs API budget) or --fakes for the $0 fake policies.
 
     python3 -m experiments.bench_fd --fd "$FD" --set hard --only pocket-3,hard3 --out /tmp/a.csv   # Approach 1 only, $0
@@ -18,19 +9,16 @@ the real model (needs API budget) or --fakes for the $0 fake policies.
     python3 -m experiments.bench_fd --fd "$FD" --set hard --limit 5 --live --out /tmp/d.csv      # also 2/3 (needs API budget)
     python3 -m experiments.bench_fd --fd-mode exec --set hard --limit 5 --out /tmp/e.csv         # Windows: Docker, no --fd
 
-Requires Fast Downward. With a native build pass --fd DIR, the directory holding
-fast-downward.py (the default --fd-mode run needs it). Without one, --fd-mode exec
-drives the `aibasel/downward` Docker image instead and ignores --fd.
-Each CBS expansion costs roughly one Fast Downward call (about 1 s through Docker), so
-this is far slower than the grid run: start with --only or --limit. A run counts
-as solved only if verify.py accepts it, the same rule as bench.py.
---fd-mode run invokes <--fd>/fast-downward.py once per call, so with a native build
-it is a local process; --fd is required for it. --fd-mode exec ignores --fd and
-reuses one long-lived aibasel/downward container instead, the Windows path: measured
-against a container started per call that saves about 0.5 s of the ~1.2 s call.
-Without --out the results go to results/fd/fd_results.csv. A run that would replace
-a file already there stops instead: pass --out to write somewhere else, or --force
-to replace it on purpose.
+Needs Fast Downward: --fd <dir> for a native build (required by --fd-mode run,
+the default), or Docker Desktop with the aibasel/downward image for --fd-mode
+exec, which ignores --fd. One CBS expansion is roughly one Fast Downward call
+(~1 s through Docker), so start with --only or --limit.
+
+A run counts as solved only if verify.py accepts it, as in bench.py. --fd-mode
+exec reuses one container and saves ~0.5 s per call.
+
+Default output is results/fd/fd_results.csv; an existing file is not replaced
+unless --force is passed.
 """
 import argparse, json, os, subprocess, time
 from mas.arbitration.cbs_baseline import solve, solve_best_first
@@ -66,12 +54,11 @@ def ensure_fd_container(name, mount_source):
 
 
 def make_fd_planner_exec(container, host_dir, container_dir, search):
-    """Fast Downward through a container that is started once and reused.
+    """Fast Downward through a container.
 
-    fd_planner.make_fd_planner runs <fd_dir>/fast-downward.py once per call, so it is
-    a local process with a native build and a container per call when that path is a
-    Docker wrapper. Measured against the second, `docker exec` saves about 0.5 s of the
-    ~1.2 s call, so this is the same encoding and the same results for less time. The plan file is deleted before
+    make_fd_planner starts a container for every call; against
+    `docker exec` that costs about 0.5 s of the ~1.2 s call, so this is the same
+    encoding and the same results for less time. The plan file is deleted before
     each call: a container that is not recreated would otherwise leave the previous
     answer on disk and a run that finds no plan would read it back.
     """
@@ -165,8 +152,7 @@ def main():
     if a.set in ("hard", "all"):
         inst += gadgets() + random_hard(20, 11)
     if a.set == "hcb":
-        # Opt-in only: "all" has never meant every set, and quietly widening it
-        # would change what an existing command produces.
+        # --set all does not include hcb; adding it would change existing runs.
         inst += hard_by_search(20, seed=41, min_nodes=20)
     if a.set in ("easy", "all"):
         inst += easy_instances()
@@ -184,12 +170,10 @@ def main():
     inst = inst[a.start:]
     if a.limit:
         inst = inst[:a.limit]
-
-    # A fresh planner per instance (created inside the loop). fd_planner caches by
-    # (start, goal, constraints, horizon) WITHOUT the grid, so one planner shared
-    # across two instances with the same start/goal pair would reuse paths computed
-    # on the wrong grid. Intra-instance caching is kept: it is what makes a full CBS
-    # expansion usually cost about one Fast Downward call rather than one per replan.
+    # A fresh planner per instance: fd_planner caches by (start, goal, constraints,
+    # horizon) without the grid, so a shared planner would reuse paths computed on
+    # another instance's walls. Intra-instance caching stays -- it is what keeps a
+    # full CBS expansion near one Fast Downward call instead of one per replan.
     if a.fd_mode == "run" and not a.fd:
         raise SystemExit(
             "--fd-mode run needs --fd DIR, the directory holding fast-downward.py,\n"
@@ -258,12 +242,9 @@ def main():
         for iname, grid, agents in inst:
             for label, mk, fn in approaches:
                 for rep in range(a.repeat):
-                    # A fresh planner per run. make_fd_planner caches on
-                    # (start, goal, constraints, horizon) WITHOUT the grid, so a planner must
-                    # never be shared across instances. Sharing it across approaches is safe
-                    # but misleading: whichever approach runs first fills the cache and the
-                    # others report ~0 Fast Downward calls. One per run keeps fd_calls an
-                    # honest per-approach cost.
+                    # A fresh planner per run, see above. Sharing it across approaches
+                    # would let the first run fill the cache and the
+                    # others report ~0 Fast Downward calls.
                     planner = make_planner()
                     llm = mk() if mk else None
                     fd0 = planner.calls
