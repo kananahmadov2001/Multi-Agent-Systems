@@ -164,9 +164,6 @@ def plan_route(grid, start, goals, constraints, horizon):
     return None
 
 
-
-
-
 def pos_at(path, t):
     return path[min(t, len(path) - 1)]  # agents wait at their goal
 

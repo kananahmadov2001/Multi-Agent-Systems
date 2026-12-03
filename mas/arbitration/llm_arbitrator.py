@@ -78,8 +78,6 @@ class FakeLLM:
         return text
 
 
-# prompt and parsing
-
 def _picture(grid, paths):
     return "\n".join("".join(row) for row in grid.rows)
 
@@ -116,8 +114,6 @@ def parse_choice(text, options, key="constrain"):
             return choice
     return None
 
-
-# the arbitrator
 
 def solve_llm(grid, agents, llm, horizon=30, max_calls=20, planner=plan_single,
               conflicts="vertex"):

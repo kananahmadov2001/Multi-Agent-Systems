@@ -148,7 +148,7 @@ def main():
         for t in teams:
             print(f"  {[a.name for a in t]}  cost={pool.team_cost(t)}")
 
-    # Checks: the contract select.py and decompose.py rely on.
+    # Checks: the contract select and decompose rely on.
     assert task.requires == {"carry", "inspect"}, task.requires
     assert pool.teams(task, 1) == [], "no single agent has both carry and inspect"
     assert [[a.name for a in t] for t in pool.teams(task, 2)] == [["a1", "a3"], ["a3", "a4"]]

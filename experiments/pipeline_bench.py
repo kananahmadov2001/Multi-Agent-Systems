@@ -165,7 +165,7 @@ def one(inst, k, strategy, max_teams, domain="capability", fd=None, search=None,
         from mas.planning.fd_planner import make_fd_planner
         planner = make_fd_planner(fd, search) if search else make_fd_planner(fd)
         if authored:
-            # stage 3: the agent authors the problemfile, Fast Downward solves it.
+            # stage 3: the agent authors the problem file, Fast Downward solves it.
             # The compiled planner stays as the fallback for constrained replans,
             # which the prompt cannot express.
             from mas.planning.authored_pddl import make_authored_planner
@@ -263,8 +263,7 @@ def summary(rows, strategies):
 
 
 def write_rows(a, rows):
-    """Save what exists so far. A live run can stop on the global call cap, and
-    losing rows already paid for is the one outcome worth engineering against."""
+    """Save what exists so far. A live run can stop on the global call cap."""
     if not rows:
         return
     os.makedirs(os.path.dirname(os.path.abspath(a.out)) or ".", exist_ok=True)

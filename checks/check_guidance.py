@@ -93,7 +93,7 @@ def main():
         raise SystemExit(f"missing {CONTROL}. Run `python3 -m experiments.control "
                          f"> {CONTROL}` to rebuild it (free, no key).")
 
-    # --- half one: how often did it disagree with "take the cheapest"? ---
+    # half one: how often did it disagree with "take the cheapest"?
     picks = []
     for s in SETS:
         picks += [(s,) + c for c in choices(LIVE.format(s) + ".jsonl")]
@@ -101,7 +101,7 @@ def main():
         raise SystemExit("no Approach 3 node choices found in the transcripts.")
     off = [p for p in picks if p[2] != 1]
 
-    # --- half two: did any instance change? ---
+    # half two: did any instance change?
     ctl = control_table(CONTROL)
     live = {}
     for s in SETS:
@@ -128,10 +128,7 @@ def main():
     print(f"  instances with a different outcome   {len(differ)}"
           + (f"  {differ}" if differ else ""))
 
-    # The deviations are not spread evenly, and the uneven part matters: an
-    # instance that nobody solved burns its whole call budget.
-    # Reporting the overall rate alone invites the objection
-    # that the model only wandered where the search was doomed anyway.
+    # Deviations cluster on instances nobody solved; report both counts.
     won = [p for p in picks if live.get((p[0], p[1])) is True]
     lost = [p for p in picks if live.get((p[0], p[1])) is False]
     print("\nsplit by how the instance came out:")

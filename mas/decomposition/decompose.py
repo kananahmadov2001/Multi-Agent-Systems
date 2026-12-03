@@ -30,8 +30,6 @@ import json
 from itertools import product
 
 
-# ---------- helpers ----------
-
 def _distance(a, b):
     return abs(a[0] - b[0]) + abs(a[1] - b[1])
 
@@ -86,7 +84,7 @@ def goals_from_routes(team, sites, routes):
     return GoalMap(goals, parts)
 
 
-# Decomposers 1 and 2: free, tag-based
+# Decomposers 1 and 2: tag-based, no model
 
 def greedy_decompose(task, team, sites):
     """task + team -> ({agent: [cell, ...]}, None), or (None, reason)."""
@@ -245,8 +243,6 @@ def llm_decompose(task, team, sites, llm, grid=None, max_calls=3, stats=None):
         notes, last = problems, problems[0]
     return None, f"no valid decomposition after {max_calls} call(s): {last}"
 
-
-# self-check
 
 class Scripted:
     """Offline stand-in: returns the given replies in order, remembers the prompts."""
